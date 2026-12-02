@@ -48,7 +48,9 @@ jobs:
             --deobf-max 64 \
             --threads-count $(nproc) \
             -d output \
-            "${{ steps.find.outputs.apk }}"
+            "${{ steps.find.outputs.apk }}" || true
+          echo "Decompile finished (errors ignored)"
+          ls -la output | head -20
 
       - name: Package source
         run: |
