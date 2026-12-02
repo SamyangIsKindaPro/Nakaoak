@@ -34,10 +34,10 @@ jobs:
       - name: Install jadx
         run: |
           JADX_VERSION=1.5.1
-          curl -L -o jadx.zip \
-            "https://github.com/skylot/jadx/releases/download/v\( {JADX_VERSION}/jadx- \){JADX_VERSION}.zip"
+          curl -L -o jadx.zip "https://github.com/skylot/jadx/releases/download/v\( {JADX_VERSION}/jadx- \){JADX_VERSION}.zip"
           unzip -q jadx.zip -d jadx
           chmod +x jadx/bin/jadx
+          ./jadx/bin/jadx --version
 
       - name: Decompile
         run: |
