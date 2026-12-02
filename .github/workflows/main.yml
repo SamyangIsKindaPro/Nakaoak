@@ -1,0 +1,65 @@
+name: Decompile Local APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.apk'
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Locate APK
+        id: find
+        run: |
+          APK=$(find . -name "*.apk" -type f | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "No APK found in repository"
+            exit 1
+          fi
+          echo "apk=$APK" >> $GITHUB_OUTPUT
+          echo "Found: $APK"
+          ls -lh "$APK"
+
+      - name: Install jadx
+        run: |
+          JADX_VERSION=1.5.1
+          curl -L -o jadx.zip \
+            "https://github.com/skylot/jadx/releases/download/v\( {JADX_VERSION}/jadx- \){JADX_VERSION}.zip"
+          unzip -q jadx.zip -d jadx
+          chmod +x jadx/bin/jadx
+
+      - name: Decompile
+        run: |
+          mkdir -p output
+          ./jadx/bin/jadx \
+            --show-bad-code \
+            --deobf \
+            --deobf-min 3 \
+            --deobf-max 64 \
+            --threads-count $(nproc) \
+            -d output \
+            "${{ steps.find.outputs.apk }}"
+
+      - name: Package source
+        run: |
+          cd output
+          zip -r ../decompiled-source.zip .
+          ls -lh ../decompiled-source.zip
+
+      - name: Upload decompiled source
+        uses: actions/upload-artifact@v4
+        with:
+          name: decompiled-source
+          path: decompiled-source.zip
+          retention-days: 7
